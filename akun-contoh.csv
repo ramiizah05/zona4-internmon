@@ -1,0 +1,13 @@
+﻿Nama;Email;Password;Role;Lokasi;Keterangan
+Rina Kartika;admin@contoh.id;demo1234;Admin;;
+Budi Santoso;pembimbing@contoh.id;demo1234;Pembimbing lapangan;PEP Prabumulih Field;
+Sari Wulandari;sari@contoh.id;demo1234;Pembimbing lapangan;PEP Prabumulih Field;
+Agus Setiawan;nonaktif@contoh.id;demo1234;Pembimbing lapangan;PEP Prabumulih Field;Akun nonaktif, tidak bisa masuk
+Andi Pratama;peserta@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;
+Dewi Lestari;dewi@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;
+Maya Anggraini;maya@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;
+Fajar Nugroho;fajar@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;
+Rizky Ramadhan;rizky@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;
+Putri Handayani;putri@contoh.id;demo1234;Peserta KP/TA;;Wajib ganti password, belum ditempatkan
+Yoga Saputra;yoga@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;Program selesai, hanya bisa membaca
+Lina Marlina;lina@contoh.id;demo1234;Peserta KP/TA;PEP Prabumulih Field;Diarsipkan, hanya bisa membaca
