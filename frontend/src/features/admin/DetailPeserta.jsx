@@ -122,9 +122,10 @@ function ModalPenempatan({ p, tutup, selesai }) {
           <p className={cx('mt-1.5 text-[12px]', salahPendamping ? 'font-medium text-bahaya' : 'text-sekunder')}>{salahPendamping ?? 'Boleh lebih dari satu, maksimal lima. Bisa memvalidasi dan melihat semua data, tetapi tidak memberi nilai.'}</p>
         </fieldset>
         <div className="grid grid-cols-2 gap-4">
-          <FormField label="Mulai" type="date" wajib value={f.mulai} onChange={set('mulai')} error={errors.mulai} />
-          <FormField label="Selesai" type="date" wajib value={f.selesai} onChange={set('selesai')} error={errors.selesai} />
+          <FormField label="Mulai magang" type="date" wajib value={f.mulai} onChange={set('mulai')} error={errors.mulai} />
+          <FormField label="Selesai magang" type="date" wajib value={f.selesai} onChange={set('selesai')} error={errors.selesai} />
         </div>
+        {t && <p className="text-[12.5px] text-sekunder">Kalau hanya pindah lokasi atau pembimbing, biarkan tanggalnya. Ini masa magang seluruhnya, bukan tanggal pindah.</p>}
         <div className="flex justify-end gap-2">
           <Button jenis="secondary" onClick={tutup}>Batal</Button>
           <Button type="submit" memuat={memuat}>Simpan penempatan</Button>

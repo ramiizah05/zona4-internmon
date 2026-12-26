@@ -8,6 +8,8 @@ use App\Models\Berkas;
 use App\Models\Jurnal;
 use App\Models\Notifikasi;
 use App\Models\Peserta;
+use App\Services\Kehadiran;
+use App\Services\Rekap;
 use App\Support\Aturan;
 use App\Support\Daftar;
 use App\Support\Gagal;
@@ -166,6 +168,14 @@ class JurnalController extends Controller
         });
     }
 
+    /** Jam kegiatan hanya sah kalau pesertanya tercatat hadir di hari kerja itu. */
+    private function pastikanHadir(Peserta $p, Jurnal $j, string $saran): void
+    {
+        if ((new Kehadiran)->tanpaAbsensi($p, $j->tanggal)) {
+            Gagal::tolak(422, 'Tidak ada absensi pada '.Rekap::tanggal($j->tanggal).". $saran");
+        }
+    }
+
     public function ajukan(Request $request, Jurnal $jurnal)
     {
         return $this->terkunci($jurnal, function (Jurnal $j) use ($request) {
@@ -173,6 +183,7 @@ class JurnalController extends Controller
             if (! $j->kegiatan()->exists()) {
                 Gagal::tolak(422, 'Isi minimal satu kegiatan sebelum mengajukan.');
             }
+            $this->pastikanHadir($p, $j, 'Jurnal bisa diajukan setelah absensinya tercatat.');
             $j->status = 'diajukan';
             $j->catatRiwayat('diajukan', $request->user());
             $j->save();
@@ -197,6 +208,9 @@ class JurnalController extends Controller
             $catatan = is_string($request->input('catatan')) ? trim($request->input('catatan')) : '';
             if ($status === 'perlu_revisi' && $catatan === '') {
                 Gagal::salah(['catatan' => 'Catatan wajib diisi supaya peserta tahu apa yang diperbaiki.']);
+            }
+            if ($status === 'disetujui') {
+                $this->pastikanHadir($p, $j, 'Catatkan dulu absensinya di detail peserta, atau minta revisi.');
             }
             $j->fill([
                 'status' => $status, 'catatan_pembimbing' => $catatan, 'validator_id' => $request->user()->id,

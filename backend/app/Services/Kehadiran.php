@@ -63,13 +63,20 @@ class Kehadiran
         return $hasil;
     }
 
+    /** Hari kerja tanpa check-in: jurnalnya belum boleh diajukan atau disetujui. */
+    public function tanpaAbsensi(Peserta $p, string $tanggal): bool
+    {
+        return Aturan::hariKerja($tanggal, $this->libur()) && ! $p->absensi()->where('tanggal', $tanggal)->exists();
+    }
+
+    /** Hari tanpa check-out ikut menjadi pembagi, tetapi baru dihitung hadir setelah dikoreksi pembimbing. */
     public static function hitung(array $hari): array
     {
         $n = ['hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0, 'belum_lengkap' => 0];
         foreach ($hari as $h) {
             $n[$h['status']]++;
         }
-        $total = $n['hadir'] + $n['terlambat'] + $n['izin'] + $n['sakit'] + $n['alpa'];
+        $total = array_sum($n);
 
         return [...$n, 'persen' => $total ? round(($n['hadir'] + $n['terlambat']) / $total * 1000) / 10 : null];
     }

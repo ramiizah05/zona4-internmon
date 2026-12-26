@@ -82,7 +82,7 @@ const MERAH = 'bg-bahaya-bg text-bahaya border-bahaya-garis'
 export const STATUS = {
   draft: ['Draft', ABU], diajukan: ['Menunggu', BIRU], perlu_revisi: ['Perlu revisi', KUNING], disetujui: ['Disetujui', HIJAU],
   diterima: ['Diterima', HIJAU], ditolak: ['Ditolak', MERAH],
-  hadir: ['Hadir', HIJAU], terlambat: ['Terlambat', KUNING], izin: ['Izin', BIRU], sakit: ['Sakit', BIRU], alpa: ['Alpa', MERAH], belum_lengkap: ['Belum lengkap', KUNING],
+  hadir: ['Hadir', HIJAU], terlambat: ['Terlambat', KUNING], izin: ['Izin', BIRU], sakit: ['Sakit', BIRU], alpa: ['Alpa', MERAH], belum_lengkap: ['Tanpa check-out', KUNING],
   aktif: ['Aktif', HIJAU], selesai: ['Selesai', ABU], diarsipkan: ['Diarsipkan', ABU], nonaktif: ['Nonaktif', ABU],
   diunggah: ['Menunggu', BIRU], diverifikasi: ['Terverifikasi', HIJAU],
   akan_datang: ['Akan datang', BIRU], berjalan: ['Berjalan', HIJAU], difinalisasi: ['Final', HIJAU], lewat: ['Lewat tenggat', MERAH],

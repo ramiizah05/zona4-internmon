@@ -1,6 +1,6 @@
 import { Check, Clock, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Avatar, Berkas, Button, ConfirmModal, cx, EmptyState, Halaman, Kartu, Muat, StatusBadge, useToast } from '../../components/ui'
 import { api, useData } from '../../lib/api'
 import { fmtJam, fmtTanggal } from '../../lib/aturan'
@@ -16,6 +16,7 @@ function JamHadir({ j }) {
         <strong className="font-semibold text-teks tabular-nums">
           {d.memuat ? '…' : a?.check_in ? `${a.check_in} – ${a.check_out ?? 'belum check-out'}` : 'tidak ada absensi'}
         </strong>
+        {a?.status === 'alpa' && <Link className="tautan" to={`/bimbingan/${j.peserta_id}`}>Catat absensi</Link>}
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-lg border border-pending-garis bg-pending-bg/70 px-2.5 py-1 text-primary">
         <Clock size={13} aria-hidden /> Jam kegiatan: <strong className="font-bold tabular-nums">{fmtJam(j.menit)}</strong>

@@ -16,6 +16,7 @@ const SERI = [
   ['Terlambat', '#d97706', (x) => x.terlambat],
   ['Izin atau sakit', '#0b4f8a', (x) => x.izin + x.sakit],
   ['Alpa', '#b42318', (x) => x.alpa],
+  ['Tanpa check-out', '#64748b', (x) => x.belum_lengkap],
 ]
 
 function Tabel({ kepala, baris }) {
@@ -45,7 +46,7 @@ function Grafik({ x }) {
           <>
             <div className="h-72">
               <Bar
-                aria-label="Grafik batang bertumpuk jumlah hari hadir, terlambat, izin atau sakit, dan alpa per minggu" role="img"
+                aria-label="Grafik batang bertumpuk jumlah hari hadir, terlambat, izin atau sakit, alpa, dan tanpa check-out per minggu" role="img"
                 data={{
                   labels: minggu,
                   datasets: SERI.map(([label, warna, ambil]) => ({
@@ -141,7 +142,7 @@ export default function DashboardAnalitik() {
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <StatCard label="Peserta" nilai={x.total} ket={`${x.aktif} aktif`} ikon={Users} nada="primary" />
-              <StatCard label="Kehadiran" nilai={x.kehadiran.persen == null ? '–' : `${fmtAngka(x.kehadiran.persen)}%`} ket={`${x.kehadiran.alpa} alpa, ${x.kehadiran.terlambat} terlambat`} ikon={CalendarCheck2} nada="sukses" />
+              <StatCard label="Kehadiran" nilai={x.kehadiran.persen == null ? '–' : `${fmtAngka(x.kehadiran.persen)}%`} ket={`${x.kehadiran.alpa} alpa, ${x.kehadiran.terlambat} terlambat, ${x.kehadiran.belum_lengkap} tanpa check-out`} ikon={CalendarCheck2} nada="sukses" />
               <StatCard label="Jam kegiatan disetujui" nilai={fmtAngka(Math.round(x.menit / 60))} ikon={Clock} nada="primary" />
               <StatCard label="Rata-rata nilai akhir" nilai={x.rata_nilai == null ? '–' : fmtAngka(x.rata_nilai)} ket={`dari ${x.jumlah_nilai} penilaian final`} ikon={Award} nada="sukses" />
             </div>

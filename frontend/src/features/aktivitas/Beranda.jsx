@@ -97,6 +97,7 @@ const TILE_REKAP = [
   ['Izin', 'izin', 'bg-pending-bg/70 border-pending-garis text-primary'],
   ['Sakit', 'sakit', 'bg-pending-bg/70 border-pending-garis text-primary'],
   ['Alpa', 'alpa', 'bg-bahaya-bg/70 border-bahaya-garis text-bahaya'],
+  ['Tanpa check-out', 'belum_lengkap', 'bg-revisi-bg/70 border-revisi-garis text-revisi'],
 ]
 
 export function Beranda() {
@@ -154,9 +155,9 @@ export function Beranda() {
           <Kartu judul="Rekap kehadiran" ikon={CalendarCheck2}>
             <Muat d={absen} baris={2}>
               {({ rekap }) => (
-                <dl className="grid grid-cols-6 gap-2.5 sm:grid-cols-5 lg:grid-cols-6 xl:grid-cols-5">
-                  {TILE_REKAP.map(([label, kunci, warna], i) => (
-                    <div key={kunci} className={cx('rounded-xl border px-1 py-2.5 text-center sm:col-span-1 xl:col-span-1', i < 2 ? 'col-span-3 lg:col-span-3' : 'col-span-2 lg:col-span-2', warna)}>
+                <dl className="grid grid-cols-3 gap-2.5">
+                  {TILE_REKAP.map(([label, kunci, warna]) => (
+                    <div key={kunci} className={cx('flex flex-col justify-between rounded-xl border px-1 py-2.5 text-center', warna)}>
                       <dt className="text-[11.5px] font-semibold">{label}</dt>
                       <dd className="mt-0.5 text-[24px] leading-8 font-bold tabular-nums">{rekap[kunci]}</dd>
                     </div>
@@ -164,6 +165,7 @@ export function Beranda() {
                 </dl>
               )}
             </Muat>
+            {absen.data?.rekap.belum_lengkap > 0 && <p className="mt-3 text-[12.5px] text-sekunder">Hari tanpa check-out belum dihitung hadir. Minta pembimbing mengoreksinya.</p>}
             {p?.penempatan && <div className="mt-4 border-t border-garis pt-4"><CetakPresensi p={p} /></div>}
           </Kartu>
           <Kartu judul="Progress" ikon={TrendingUp} aksi={<Link className="tautan text-[13px]" to="/progress">Semua milestone</Link>}>

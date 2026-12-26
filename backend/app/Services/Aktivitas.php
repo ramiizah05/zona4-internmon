@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AuditLog;
 use App\Models\Peserta;
 use App\Support\Aturan;
 
@@ -32,6 +33,9 @@ class Aktivitas
         foreach ($p->absensi as $a) {
             $catat('absensi', "{$a->tanggal} {$a->check_in}", "$nama check-in", $a->status === 'terlambat' ? 'Terlambat' : '');
             $catat('absensi', $a->check_out ? "{$a->tanggal} {$a->check_out}" : null, "$nama check-out");
+        }
+        foreach (AuditLog::where('peserta_id', $p->id)->where('aksi', 'Mencatatkan absensi')->get() as $l) {
+            $catat('absensi', $l->at, "{$l->nama} mencatatkan absensi $nama", $l->baru);
         }
         foreach ($p->jurnal as $j) {
             foreach ($j->riwayat ?? [] as $r) {

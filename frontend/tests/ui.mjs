@@ -347,6 +347,19 @@ async function demo(jalur) {
     await siap(page)
     await tunggu(page, 'Budi Santoso menyetujui jurnal')
     await page.screenshot({ path: join(HASIL, 'demo-bimbingan.png'), fullPage: true })
+    // Peserta Demo ditempatkan sejak awal periode, jadi punya hari alpa yang bisa dicatatkan.
+    if (await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Catat absensi'))) {
+      await klik(page, 'Catat absensi')
+      await klik(page, 'Simpan')
+      await tunggu(page, 'Alasan wajib diisi.')
+      await isi(page, 'Jam check-in', '07:00')
+      await isi(page, 'Jam check-out', '16:00')
+      await isi(page, 'Alasan', 'HP rusak')
+      await page.screenshot({ path: join(HASIL, 'demo-catat-absensi.png') })
+      await klik(page, 'Simpan')
+      await tunggu(page, 'Absensi dicatat.')
+      await tunggu(page, '07:00 – 16:00')
+    }
     await klik(page, 'Ubah masa magang')
     await isi(page, 'Selesai', '2027-12-31')
     await klik(page, 'Simpan')

@@ -26,7 +26,7 @@ export function RiwayatJurnal({ riwayat }) {
   )
 }
 
-function FormJurnal({ tanggal, jurnal, milestone, selesai }) {
+function FormJurnal({ tanggal, jurnal, milestone, tanpaAbsensi, selesai }) {
   const terkunci = !!jurnal && !['draft', 'perlu_revisi'].includes(jurnal.status)
   const [kegiatan, setKegiatan] = useState(() => jurnal?.kegiatan.map((k) => ({ ...k, kunci: ++urut, milestone_id: k.milestone_id ?? '' })) ?? [barisKosong()])
   const [lampiran, setLampiran] = useState(jurnal?.lampiran ?? [])
@@ -55,6 +55,11 @@ function FormJurnal({ tanggal, jurnal, milestone, selesai }) {
       {jurnal?.status === 'diajukan' && <Alert>Menunggu validasi pembimbing. Jurnal tidak bisa diubah sampai ada keputusan.</Alert>}
       {jurnal?.status === 'disetujui' && <Alert nada="sukses">Jurnal sudah disetujui dan terkunci. Semua isian hanya bisa dibaca.</Alert>}
       {jurnal?.status === 'perlu_revisi' && <Alert nada="peringatan"><strong>Perlu revisi:</strong> {jurnal.catatan_pembimbing}</Alert>}
+      {tanpaAbsensi && !terkunci && (
+        <Alert nada="peringatan">
+          {tanggal === hariIni() ? 'Anda belum check-in hari ini.' : 'Tidak ada absensi di tanggal ini. Kalau Anda masuk, minta pembimbing mencatatkannya.'} Jurnal bisa disimpan sebagai draft, dan bisa diajukan setelah absensinya tercatat.
+        </Alert>
+      )}
       {pesan && <Alert nada="error">{errors.kegiatan ?? errors.tanggal ?? pesan}</Alert>}
 
       <fieldset disabled={terkunci} className="min-w-0 space-y-3">
@@ -105,7 +110,7 @@ function FormJurnal({ tanggal, jurnal, milestone, selesai }) {
         {!terkunci && (
           <div className="flex gap-2">
             <Button jenis="secondary" memuat={memuat && aksi === 'simpan'} disabled={memuat} onClick={() => simpan(false)}>Simpan draft</Button>
-            <Button ikon={Send} memuat={memuat && aksi === 'ajukan'} disabled={memuat} onClick={() => simpan(true)}>Ajukan</Button>
+            <Button ikon={Send} memuat={memuat && aksi === 'ajukan'} disabled={memuat || tanpaAbsensi} onClick={() => simpan(true)}>Ajukan</Button>
           </div>
         )}
       </div>
@@ -121,6 +126,10 @@ export function Jurnal() {
   const tanggal = params.get('tanggal') || hari
   const d = useData('/jurnal?sort=-tanggal&per_page=100')
   const ms = useData('/milestone')
+  const absen = useData('/absensi').data
+  // Hari kerja tanpa check-in, sama seperti Kehadiran::tanpaAbsensi di backend.
+  const h = absen?.hari.find((x) => x.tanggal === tanggal)
+  const tanpaAbsensi = h ? !h.check_in : tanggal === hari && !!absen?.hari_kerja
   const pilih = (t) => setParams({ tanggal: t })
 
   return (
@@ -138,7 +147,7 @@ export function Jurnal() {
           <Muat d={d}>
             {(data) => {
               const j = data.find((x) => x.tanggal === tanggal)
-              return <FormJurnal key={`${tanggal}-${j?.id ?? 'baru'}-${j?.status}`} tanggal={tanggal} jurnal={j} milestone={ms.data ?? []} selesai={d.muatUlang} />
+              return <FormJurnal key={`${tanggal}-${j?.id ?? 'baru'}-${j?.status}`} tanggal={tanggal} jurnal={j} milestone={ms.data ?? []} tanpaAbsensi={tanpaAbsensi} selesai={d.muatUlang} />
             }}
           </Muat>
         </div>

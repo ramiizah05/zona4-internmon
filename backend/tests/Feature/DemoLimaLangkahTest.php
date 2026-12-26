@@ -31,6 +31,9 @@ class DemoLimaLangkahTest extends TestCase
         $kegiatan = [['uraian' => 'Orientasi', 'jam_mulai' => '07:30', 'jam_selesai' => '11:30', 'milestone_id' => '']];
         $jurnal = $this->postJson('/api/v1/jurnal', ['tanggal' => self::HARI_INI, 'kegiatan' => $kegiatan])
             ->assertCreated()->assertJsonPath('data.menit', 240)->json('data');
+        $this->postJson("/api/v1/jurnal/{$jurnal['id']}/ajukan")->assertStatus(422)
+            ->assertJsonPath('message', 'Tidak ada absensi pada 22 Des 2026. Jurnal bisa diajukan setelah absensinya tercatat.');
+        $this->postJson('/api/v1/absensi/check-in', ['latitude' => -3.4399872, 'longitude' => 104.2294182, 'akurasi' => 20])->assertCreated();
         $this->postJson("/api/v1/jurnal/{$jurnal['id']}/ajukan")->assertOk();
         $this->putJson("/api/v1/jurnal/{$jurnal['id']}", ['kegiatan' => $kegiatan])->assertStatus(422);
 

@@ -9,7 +9,10 @@ class Kelengkapan
 {
     public static function untuk(Peserta $p): array
     {
-        $jurnal = $p->jurnal()->where('status', '!=', 'disetujui')->count();
+        // Draft di hari tanpa absensi tidak bisa diajukan, jadi tidak boleh menahan penutupan program.
+        $kehadiran = new Kehadiran;
+        $jurnal = $p->jurnal()->where('status', '!=', 'disetujui')->get()
+            ->reject(fn ($j) => $j->status !== 'diajukan' && $kehadiran->tanpaAbsensi($p, $j->tanggal))->count();
         $izin = $p->izin()->where('status', 'diajukan')->count();
         $sah = $p->dokumen()->where('status', 'diverifikasi')->pluck('jenis');
 

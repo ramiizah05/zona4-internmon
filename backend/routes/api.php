@@ -96,6 +96,7 @@ Route::prefix('v1')->group(function () {
             Route::get('absensi/cetak', [AbsensiController::class, 'cetak']);
             Route::post('absensi/check-in', [AbsensiController::class, 'checkIn'])->middleware('peran:peserta');
             Route::post('absensi/check-out', [AbsensiController::class, 'checkOut'])->middleware('peran:peserta');
+            Route::post('absensi', [AbsensiController::class, 'catat'])->middleware('peran:pembimbing');
             Route::put('absensi/{absensi}', [AbsensiController::class, 'koreksi'])->middleware('peran:pembimbing');
 
             Route::middleware('peran:peserta,pembimbing')->group(function () {

@@ -51,7 +51,7 @@ Tutup aplikasinya, lalu jalankan perintah ini di folder proyek. **Semua isi data
 |---|---|
 | Mahasiswa (belum punya akun) | Mendaftar di `/daftar` dengan surat pengantar kampus; akunnya langsung aktif |
 | Admin | Membuat akun peserta; mengelola peserta, penempatan, dokumen, lokasi penugasan, periode, master data, dan akun; menutup dan mengarsipkan program; melihat dashboard analitik |
-| Pembimbing lapangan | Memvalidasi jurnal, memutuskan izin, mengoreksi absensi, mengubah masa magang, melihat riwayat aktivitas, memberi feedback, menilai |
+| Pembimbing lapangan | Memvalidasi jurnal, memutuskan izin, mencatatkan dan mengoreksi absensi, mengubah masa magang, melihat riwayat aktivitas, memberi feedback, menilai |
 | Peserta KP/TA | Check-in dan check-out, jurnal harian, progress, izin, dokumen, melihat nilai |
 
 Admin dan pembimbing bisa mengekspor laporan ke PDF dan Excel. Semua role bisa memasang foto profil dan mengganti password di **Profil**.
@@ -60,7 +60,7 @@ Admin dan pembimbing bisa mengekspor laporan ke PDF dan Excel. Semua role bisa m
 
 1. Admin membuat akun di **Periode → Buat akun peserta**, lalu memberikan email dan password awalnya ke peserta. Mahasiswa juga bisa mendaftar sendiri.
 2. Admin memilih lokasi penugasan, pembimbing utama, dan pembimbing pendamping.
-3. Peserta absen dan mengisi jurnal, lalu pembimbing memvalidasinya. Jurnal yang sudah disetujui terkunci.
+3. Peserta absen dan mengisi jurnal, lalu pembimbing memvalidasinya. Jurnal yang sudah disetujui terkunci. Jurnal di hari kerja tanpa absensi hanya bisa disimpan sebagai draft.
 4. Pembimbing utama mengisi dan memfinalisasi nilai, lalu mencetak formulirnya.
 5. Peserta mengunggah laporan akhir, PPT, dan foto kegiatan. Admin memverifikasi, lalu menutup program.
 6. Laporan, foto, PPT, dan nilai bisa diunduh dalam satu `.zip`. Admin mengarsipkan pesertanya.
@@ -71,6 +71,13 @@ Admin dan pembimbing bisa mengekspor laporan ke PDF dan Excel. Semua role bisa m
 - Nilai tiap unsur 0–90. Unsur, bobot, dan bentuk cetaknya mengikuti `Formulir_Penilaian_PKL_PHR_Zona4.docx`.
 - **Cetak formulir** bisa dipakai sebelum nilai diisi, untuk formulir kosong.
 - **Cetak presensi** ada di Beranda peserta, detail peserta bimbingan, dan tab Penempatan milik admin.
+
+### Rekap kehadiran
+
+- Persentase = (hadir + terlambat) dibagi semua hari kerja yang sudah lewat, termasuk izin, sakit, alpa, dan hari tanpa check-out.
+- Hari tanpa check-out baru dihitung hadir setelah pembimbing mengisi jam pulangnya lewat **Koreksi** di detail peserta bimbingan.
+- Kalau peserta masuk tetapi tidak bisa check-in, misalnya HP mati atau dinas di luar area, pembimbing memakai **Catat absensi** pada hari alpa itu. Alasannya wajib diisi dan tersimpan di riwayat.
+- Saat peserta pindah lokasi atau pembimbing, tanggal di penempatan tetap awal dan akhir magang, bukan tanggal pindah.
 
 ### Berkas
 

@@ -7,8 +7,8 @@ const STATUS = { aktif: 'Aktif', selesai: 'Selesai', diarsipkan: 'Diarsipkan' }
 export function susun(jenis, data) {
   if (jenis === 'kehadiran')
     return {
-      kolom: ['Nama', 'NIM', 'Bulan', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'],
-      baris: data.map((x) => [x.nama, x.nim, fmtBulan(x.bulan), x.hadir, x.terlambat, x.izin, x.sakit, x.alpa]),
+      kolom: ['Nama', 'NIM', 'Bulan', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Tanpa check-out'],
+      baris: data.map((x) => [x.nama, x.nim, fmtBulan(x.bulan), x.hadir, x.terlambat, x.izin, x.sakit, x.alpa, x.belum_lengkap]),
     }
   if (jenis === 'nilai') {
     const judul = (d) => `${d.nama} (${d.bobot}%)`

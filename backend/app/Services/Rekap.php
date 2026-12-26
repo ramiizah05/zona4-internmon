@@ -81,10 +81,10 @@ class Rekap
     {
         if ($jenis === 'kehadiran') {
             return [
-                'kolom' => ['Nama', 'NIM', 'Bulan', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'],
+                'kolom' => ['Nama', 'NIM', 'Bulan', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Tanpa check-out'],
                 'baris' => array_map(fn ($x) => [
                     $x['nama'], $x['nim'], self::BULAN[(int) substr($x['bulan'], 5, 2) - 1].' '.substr($x['bulan'], 0, 4),
-                    $x['hadir'], $x['terlambat'], $x['izin'], $x['sakit'], $x['alpa'],
+                    $x['hadir'], $x['terlambat'], $x['izin'], $x['sakit'], $x['alpa'], $x['belum_lengkap'],
                 ], $data),
             ];
         }

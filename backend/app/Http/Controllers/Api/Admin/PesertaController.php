@@ -105,6 +105,7 @@ class PesertaController extends Controller
             'selesai.after_or_equal' => 'Tanggal selesai harus setelah tanggal mulai.',
             'selesai.*' => 'Tanggal selesai wajib diisi.',
         ]);
+        $this->pastikanMasaMencakup($peserta, $data);
 
         DB::transaction(function () use ($peserta, $data) {
             Peserta::whereKey($peserta->id)->lockForUpdate()->first();
@@ -125,6 +126,24 @@ class PesertaController extends Controller
         return $this->data($peserta->fresh()->tampil());
     }
 
+    /**
+     * Absensi dan jurnal di luar masa magang tidak terhitung, jadi rentangnya tidak boleh memotongnya.
+     * Berlaku juga saat pindah lokasi: penempatan baru tetap memakai awal masa magang.
+     */
+    private function pastikanMasaMencakup(Peserta $peserta, array $data): void
+    {
+        $tanggal = $peserta->absensi()->pluck('tanggal')->merge($peserta->jurnal()->pluck('tanggal'));
+        if ($tanggal->isEmpty()) {
+            return;
+        }
+        if ($data['mulai'] > $tanggal->min()) {
+            Gagal::salah(['mulai' => 'Sudah ada absensi atau jurnal sejak '.Rekap::tanggal($tanggal->min()).'.']);
+        }
+        if ($data['selesai'] < $tanggal->max()) {
+            Gagal::salah(['selesai' => 'Sudah ada absensi atau jurnal sampai '.Rekap::tanggal($tanggal->max()).'.']);
+        }
+    }
+
     /** Masa magang bisa diubah admin dan pembimbingnya, tidak oleh peserta. */
     public function masa(Request $request, Peserta $peserta)
     {
@@ -137,15 +156,7 @@ class PesertaController extends Controller
             'selesai.after_or_equal' => 'Tanggal selesai harus setelah tanggal mulai.', 'selesai.*' => 'Tanggal selesai wajib diisi.',
         ]);
         $t = $peserta->penempatanAktif ?? Gagal::tolak(422, 'Peserta ini belum punya lokasi penugasan.');
-        // Absensi dan jurnal di luar masa magang tidak lagi terhitung, jadi rentangnya tidak boleh memotongnya.
-        $tanggal = $peserta->absensi()->pluck('tanggal')->merge($peserta->jurnal()->pluck('tanggal'))
-            ->filter(fn ($h) => $h >= $t->mulai && $h <= $t->selesai);
-        if ($tanggal->isNotEmpty() && $data['mulai'] > $tanggal->min()) {
-            Gagal::salah(['mulai' => 'Sudah ada absensi atau jurnal sejak '.Rekap::tanggal($tanggal->min()).'.']);
-        }
-        if ($tanggal->isNotEmpty() && $data['selesai'] < $tanggal->max()) {
-            Gagal::salah(['selesai' => 'Sudah ada absensi atau jurnal sampai '.Rekap::tanggal($tanggal->max()).'.']);
-        }
+        $this->pastikanMasaMencakup($peserta, $data);
 
         DB::transaction(function () use ($peserta, $t, $data) {
             $rentang = fn (string $a, string $b) => Rekap::tanggal($a).' s.d. '.Rekap::tanggal($b);

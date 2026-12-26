@@ -89,8 +89,44 @@ function ModalKoreksi({ a, tutup, selesai }) {
   )
 }
 
+function ModalCatat({ p, tanggal, tutup, selesai }) {
+  const [f, setF] = useState({ check_in: '', check_out: '', alasan: '' })
+  const { errors, pesan, memuat, kirim } = useKirim()
+  const toast = useToast()
+  const isi = (k) => ({ wajib: true, value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }), error: errors[k] })
+  return (
+    <Modal judul="Catat absensi" tutup={tutup} lebar="max-w-md">
+      <form
+        noValidate className="space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if ((await kirim(() => api.post('/absensi', { ...f, peserta_id: p.id, tanggal }))).ok) {
+            toast('Absensi dicatat.')
+            selesai()
+            tutup()
+          }
+        }}
+      >
+        <p>{p.nama}, {fmtTanggal(tanggal, true)}. Pakai kalau peserta masuk tetapi tidak bisa check-in.</p>
+        {pesan && !Object.keys(errors).length && <Alert nada="error">{pesan}</Alert>}
+        <div className="grid grid-cols-2 gap-4">
+          <FormField label="Jam check-in" type="time" {...isi('check_in')} />
+          <FormField label="Jam check-out" type="time" {...isi('check_out')} />
+        </div>
+        <FormField as="textarea" label="Alasan" placeholder="Misalnya HP mati, atau dinas di luar area…" {...isi('alasan')} />
+        <p className="text-[12.5px] text-sekunder">Tersimpan di riwayat dengan nama Anda, dan peserta mendapat notifikasi.</p>
+        <div className="flex justify-end gap-2">
+          <Button jenis="secondary" onClick={tutup}>Batal</Button>
+          <Button type="submit" memuat={memuat}>Simpan</Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 function Kehadiran({ d, p, bisaUbah }) {
   const [koreksi, setKoreksi] = useState(null)
+  const [catat, setCatat] = useState(null)
   return (
     <Kartu judul="Kehadiran" ikon={CalendarCheck2}>
       <Muat d={d}>
@@ -102,6 +138,7 @@ function Kehadiran({ d, p, bisaUbah }) {
                 {h.check_in && <span className="text-[13px] text-sekunder tabular-nums">{h.check_in} – {h.check_out ?? '…'}</span>}
                 <StatusBadge status={h.status} />
                 {bisaUbah && h.status === 'belum_lengkap' && <Button kecil jenis="secondary" onClick={() => setKoreksi(h)}>Koreksi</Button>}
+                {bisaUbah && h.status === 'alpa' && <Button kecil jenis="secondary" onClick={() => setCatat(h.tanggal)}>Catat absensi</Button>}
               </li>
             ))}
           </ul>
@@ -111,6 +148,7 @@ function Kehadiran({ d, p, bisaUbah }) {
       </Muat>
       {p.penempatan && <div className="mt-4 border-t border-garis pt-4"><CetakPresensi p={p} /></div>}
       {koreksi && <ModalKoreksi a={koreksi} tutup={() => setKoreksi(null)} selesai={d.muatUlang} />}
+      {catat && <ModalCatat p={p} tanggal={catat} tutup={() => setCatat(null)} selesai={d.muatUlang} />}
     </Kartu>
   )
 }
@@ -148,7 +186,7 @@ export function DetailBimbingan() {
         {aktif ? p.penempatan && <UbahMasa p={p} selesai={() => { d.muatUlang(); absen.muatUlang() }} /> : <UnduhPaket p={p} />}
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Kehadiran" nilai={persen(absen.data?.rekap.persen)} ikon={CalendarCheck2} nada="sukses" ket={absen.data && `${absen.data.rekap.terlambat} terlambat, ${absen.data.rekap.alpa} alpa`} />
+        <StatCard label="Kehadiran" nilai={persen(absen.data?.rekap.persen)} ikon={CalendarCheck2} nada="sukses" ket={absen.data && `${absen.data.rekap.terlambat} terlambat, ${absen.data.rekap.alpa} alpa, ${absen.data.rekap.belum_lengkap} tanpa check-out`} />
         <StatCard label="Jam disetujui" nilai={sheet.data ? fmtJam(sheet.data.reduce((n, x) => n + x.menit, 0)) : '…'} ikon={Clock} nada="primary" />
         <StatCard label="Progress" nilai={`${p.progress}%`} ikon={TrendingUp} nada="primary" />
         <StatCard label="Jurnal menunggu" nilai={jurnal.data?.filter((j) => j.status === 'diajukan').length ?? '…'} ikon={ClipboardCheck} nada="revisi" />

@@ -5,17 +5,22 @@ namespace App\Http\Controllers\Api\Aktivitas;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\AuditLog;
+use App\Models\Notifikasi;
 use App\Models\Penempatan;
 use App\Services\Cetak;
 use App\Services\Kehadiran;
+use App\Services\Rekap;
 use App\Support\Aturan;
 use App\Support\Daftar;
 use App\Support\Gagal;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AbsensiController extends Controller
 {
+    private const JAM = '/^([01]\d|2[0-3]):[0-5]\d$/';
+
     public function index(Request $request, Kehadiran $kehadiran)
     {
         $p = $this->pesertaDipilih($request);
@@ -97,6 +102,45 @@ class AbsensiController extends Controller
         return $this->data($a->tampil());
     }
 
+    /** Pembimbing mencatatkan absensi di hari alpa, misalnya HP peserta mati atau dinas di luar area. */
+    public function catat(Request $request, Kehadiran $kehadiran)
+    {
+        $p = $this->pesertaDipilih($request)->pastikanAktif();
+        $data = $request->validate([
+            'tanggal' => ['required', 'date_format:Y-m-d'],
+            'check_in' => ['required', 'string', 'regex:'.self::JAM],
+            'check_out' => ['required', 'string', 'regex:'.self::JAM],
+            'alasan' => ['required', 'string', 'max:300'],
+        ], [
+            'tanggal.*' => 'Tanggal tidak valid.',
+            'check_in.*' => 'Jam check-in wajib diisi.', 'check_out.*' => 'Jam check-out wajib diisi.',
+            'alasan.max' => 'Alasan maksimal 300 karakter.', 'alasan.*' => 'Alasan wajib diisi.',
+        ]);
+        ['tanggal' => $tanggal, 'check_in' => $masuk, 'check_out' => $keluar] = $data;
+        if ($keluar <= $masuk) {
+            Gagal::salah(['check_out' => "Harus setelah jam check-in ($masuk)."]);
+        }
+        if (($kehadiran->harian($p, $tanggal, $tanggal)[0]['status'] ?? null) !== 'alpa') {
+            Gagal::tolak(422, 'Absensi hanya bisa dicatatkan untuk hari yang berstatus alpa.');
+        }
+        try {
+            $a = DB::transaction(function () use ($p, $tanggal, $masuk, $keluar, $data) {
+                $a = Absensi::create([
+                    'peserta_id' => $p->id, 'tanggal' => $tanggal, 'check_in' => $masuk, 'check_out' => $keluar, 'status' => Aturan::statusCheckIn($masuk),
+                ]);
+                $hari = Rekap::tanggal($tanggal);
+                AuditLog::catat('Mencatatkan absensi', ['peserta_id' => $p->id], "$hari: alpa", "$hari: {$masuk}–{$keluar}. Alasan: ".trim($data['alasan']));
+                Notifikasi::kirim($p->user_id, 'Absensi dicatatkan', "Absensi Anda $hari dicatat pembimbing, {$masuk}–{$keluar}.", '/');
+
+                return $a;
+            });
+        } catch (UniqueConstraintViolationException) {
+            Gagal::tolak(422, 'Absensi untuk tanggal ini sudah ada.');
+        }
+
+        return $this->dibuat($a->refresh()->tampil());
+    }
+
     /** Koreksi check-out yang terlewat oleh pembimbing. */
     public function koreksi(Request $request, Absensi $absensi)
     {
@@ -106,7 +150,7 @@ class AbsensiController extends Controller
         }
         $jam = $request->input('check_out');
         $masuk = substr($absensi->check_in, 0, 5);
-        if (! is_string($jam) || ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $jam)) {
+        if (! is_string($jam) || ! preg_match(self::JAM, $jam)) {
             Gagal::salah(['check_out' => 'Jam check-out wajib diisi.']);
         }
         if ($jam <= $masuk) {
